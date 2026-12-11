@@ -135,7 +135,7 @@ final class Keys
             \array_pop($parts);
             $parts[\count($parts) - 1] = '+';
         }
-        $base = \trim(\array_pop($parts) ?? '');
+        $base = \trim(\array_pop($parts));
 
         $bits = 0;
         foreach ($parts as $part) {
