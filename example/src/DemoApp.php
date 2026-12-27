@@ -128,19 +128,7 @@ final class DemoApp
             $this->exitCode = 2;
             $tui->stop();
         });
-        $tui->addListener(static function (InputEvent $event) use ($tui): void {
-            if ("\x03" === $event->getData()) {
-                $event->stopPropagation();
-                $tui->stop();
-
-                return;
-            }
-            if ("\x07" === $event->getData()) {
-                // Ctrl+G, the bell key
-                $event->stopPropagation();
-                $tui->getTerminal()->bell();
-            }
-        });
+        $this->handleQuitAndBell();
         $this->handleKeys();
         $this->handleMouse();
         $tui->onTick(static function () use ($tui, $size): void {
@@ -165,6 +153,27 @@ final class DemoApp
         });
 
         $tui->setFocus($name);
+    }
+
+    /**
+     * Ctrl+C quits, Ctrl+G rings the bell.
+     */
+    private function handleQuitAndBell(): void
+    {
+        $tui = $this->tui;
+        $tui->addListener(static function (InputEvent $event) use ($tui): void {
+            if ("\x03" === $event->getData()) {
+                $event->stopPropagation();
+                $tui->stop();
+
+                return;
+            }
+            if ("\x07" === $event->getData()) {
+                // Ctrl+G, the bell key
+                $event->stopPropagation();
+                $tui->getTerminal()->bell();
+            }
+        });
     }
 
     /**

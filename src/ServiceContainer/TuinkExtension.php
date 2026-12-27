@@ -137,16 +137,7 @@ final class TuinkExtension implements Extension
             ->thenInvalid('Configure at least one driver: "in_process" or "process".')
             ->end()
             ->validate()
-            ->always(static function (array $c): array {
-                $fallback = \array_key_exists('in_process', $c) ? 'in_process' : 'process';
-                $default = \is_string($c['default_driver'] ?? null) ? $c['default_driver'] : $fallback;
-                if (!\array_key_exists($default, $c) || !\in_array($default, ['in_process', 'process'], strict: true)) {
-                    throw new \InvalidArgumentException(\sprintf('The default driver "%s" is not configured.', $default));
-                }
-                $c['default_driver'] = $default;
-
-                return $c;
-            })
+            ->always(self::withDefaultDriver(...))
             ->end();
     }
 
@@ -179,5 +170,20 @@ final class TuinkExtension implements Extension
 
     public function process(ContainerBuilder $container): void
     {
+    }
+
+    /**
+     * Sets the driver scenarios run on when none is configured: the only one there is, or in_process.
+     */
+    private static function withDefaultDriver(array $c): array
+    {
+        $fallback = \array_key_exists('in_process', $c) ? 'in_process' : 'process';
+        $default = \is_string($c['default_driver'] ?? null) ? $c['default_driver'] : $fallback;
+        if (!\array_key_exists($default, $c) || !\in_array($default, ['in_process', 'process'], strict: true)) {
+            throw new \InvalidArgumentException(\sprintf('The default driver "%s" is not configured.', $default));
+        }
+        $c['default_driver'] = $default;
+
+        return $c;
     }
 }
